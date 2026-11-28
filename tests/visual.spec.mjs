@@ -56,7 +56,12 @@ for (const viewport of VIEWPORTS) {
         // Esconder com a opção `style` não bastou: o canvas continuava saindo na captura do CI.
         await page.evaluate(() => document.getElementById('particles-canvas')?.remove());
 
-        await expect(page).toHaveScreenshot(`${name}-${viewport.width}-${theme}.png`, { fullPage: true });
+        // threshold padrão (0.2) aceitou trocar o destaque #38bdf8 por #22d3ee; 0.05 reprova, e o
+        // ruído entre execuções no CI (até 2/255 num canal) fica muito abaixo.
+        await expect(page).toHaveScreenshot(`${name}-${viewport.width}-${theme}.png`, {
+          fullPage: true,
+          threshold: 0.05,
+        });
       });
     }
   }
