@@ -17,7 +17,7 @@ const normalize = (text) => text.replace(/\s+/g, ' ').trim();
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Atributos de cada <tag …> do HTML, em qualquer ordem (nomes em minúsculas). */
-function tagsOf(html, name) {
+export function tagsOf(html, name) {
   return [...html.matchAll(new RegExp(`<${name}\\b([^>]*)>`, 'gi'))].map(([, attrs]) =>
     Object.fromEntries(
       [...attrs.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(([, k, dq, sq]) => [

@@ -45,6 +45,11 @@ export function inlineScriptHashes(html) {
   return [...new Set(hashes)];
 }
 
+/** Especificadores relativos ("./x.js", "../y.js") importados por um módulo, sem o ?v=. */
+export function relativeImports(source) {
+  return [...source.matchAll(JS_IMPORT)].map((m) => m[3]);
+}
+
 const isCspMeta = ({ tag, attrs }) =>
   tag === 'meta' && attrs.get('http-equiv')?.value.trim().toLowerCase() === 'content-security-policy';
 
@@ -101,9 +106,7 @@ export async function stampSite(root, { check = false } = {}) {
   }
 
   const depsOf = (file, text) =>
-    file.endsWith('.js')
-      ? [...text.matchAll(JS_IMPORT)].map((m) => path.resolve(path.dirname(file), m[3]))
-      : [];
+    file.endsWith('.js') ? relativeImports(text).map((spec) => path.resolve(path.dirname(file), spec)) : [];
 
   async function hashOf(file, from, stack = []) {
     if (hashes.has(file)) return hashes.get(file);

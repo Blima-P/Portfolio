@@ -26,14 +26,19 @@ function saveLanguage(lang) {
   }
 }
 
-// Precedência: escolha salva → idioma do navegador (pt* → PT-BR, demais → EN).
-function detectLanguage() {
-  const saved = readSavedLanguage();
-  if (saved && Object.hasOwn(translations, saved)) return saved;
-
-  const preferred = navigator.languages?.[0] || navigator.language || '';
+/**
+ * Precedência: escolha salva (se for um idioma do dicionário) → idioma do navegador (pt* → PT-BR,
+ * demais → EN) → PT-BR. Pura: `readPreferred` só é chamada se a escolha salva não valer.
+ */
+export function pickLanguage(saved, readPreferred, dicts = translations) {
+  if (saved && Object.hasOwn(dicts, saved)) return saved;
+  const preferred = readPreferred();
   if (!preferred) return DEFAULT_LANG;
   return preferred.toLowerCase().startsWith('pt') ? 'pt-br' : 'en';
+}
+
+function detectLanguage() {
+  return pickLanguage(readSavedLanguage(), () => navigator.languages?.[0] || navigator.language || '');
 }
 
 export function getLanguage() {
@@ -41,13 +46,19 @@ export function getLanguage() {
 }
 
 // Só chaves próprias do dicionário (evita herdar "constructor", "toString"...).
-function lookup(lang, key) {
-  const dict = translations[lang];
+export function lookup(lang, key, dicts = translations) {
+  if (!Object.hasOwn(dicts, lang)) return undefined;
+  const dict = dicts[lang];
   return Object.hasOwn(dict, key) ? dict[key] : undefined;
 }
 
+/** Texto de `key` em `lang`, com o pt-br como reserva e '' se a chave não existir. */
+export function translate(lang, key, dicts = translations) {
+  return lookup(lang, key, dicts) ?? lookup(DEFAULT_LANG, key, dicts) ?? '';
+}
+
 export function t(key) {
-  return lookup(currentLang, key) ?? lookup(DEFAULT_LANG, key) ?? '';
+  return translate(currentLang, key);
 }
 
 // Traduz um elemento com data-i18n (e, opcionalmente, data-i18n-attr).

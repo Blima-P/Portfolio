@@ -1310,11 +1310,15 @@ test('terminal: histórico com ↑/↓, Tab completa só com correspondência e 
   await expect(input).toHaveValue('projects');
   await input.press('Enter');
 
-  // Prefixo com várias opções: lista as opções e o foco fica no campo.
+  // Prefixo com várias opções: lista as opções e o foco fica no campo. Outro Tab não repete a lista.
   await input.fill('c');
   await input.press('Tab');
   await expect(input).toBeFocused();
   await expect(log.locator('.terminal__line--system').last()).toHaveText('contact  cv  clear');
+  await input.press('Tab');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('c');
+  await expect(log.getByText('contact  cv  clear', { exact: true })).toHaveCount(1);
 
   await input.fill('rascunho');
   await input.press('ArrowUp');
@@ -1336,6 +1340,15 @@ test('terminal: histórico com ↑/↓, Tab completa só com correspondência e 
   await expect(input).not.toBeFocused();
   await expect(dialog).toBeVisible();
 
+  // clear esvazia a saída e mantém o terminal aberto e usável.
+  await input.fill('clear');
+  await input.press('Enter');
+  await expect(log.locator('.terminal__line')).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  await expect(input).toBeFocused();
+  await input.fill('whoami');
+  await input.press('Enter');
+  await expect(log.locator('.terminal__line--response')).toHaveCount(1);
   // Arrastar uma seleção do texto para fora não fecha; clique no fundo fecha.
   const line = await log.locator('.terminal__line--response').first().boundingBox();
   await page.mouse.move(line.x + 5, line.y + 5);
