@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checkI18n, pageUrl } from '../../scripts/check-i18n.mjs';
+import { checkI18n, pageUrl, tagsOf } from '../../scripts/check-i18n.mjs';
 
 const translations = {
   'pt-br': {
@@ -108,4 +108,24 @@ test('og:url e canonical: atributos em qualquer ordem, e ausência também repro
   assert.deepEqual(checkI18n({ pages: [home, noOg], translations }).problems, [
     `projetos/caso.html: og:url "undefined" ≠ "${pageUrl('projetos/caso.html')}"`,
   ]);
+});
+
+test('tagsOf lê atributos em qualquer ordem, com aspas simples ou duplas', () => {
+  const html =
+    `<META Content='Olá' NAME="description">` +
+    `<meta property="og:url" content="https://x/">` +
+    `<link href="https://x/" rel="canonical alternate" />` +
+    `<linker rel="canonical" href="errado">`;
+  assert.deepEqual(tagsOf(html, 'meta'), [
+    { content: 'Olá', name: 'description' },
+    { property: 'og:url', content: 'https://x/' },
+  ]);
+  assert.deepEqual(tagsOf(html, 'link'), [{ href: 'https://x/', rel: 'canonical alternate' }]);
+});
+
+test('tagsOf ignora atributos sem valor e aceita espaços em volta do "="', () => {
+  assert.deepEqual(tagsOf('<script defer type = "module" src="a.js"></script>', 'script'), [
+    { type: 'module', src: 'a.js' },
+  ]);
+  assert.deepEqual(tagsOf('<p>sem tags</p>', 'meta'), []);
 });

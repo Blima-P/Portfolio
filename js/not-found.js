@@ -1,6 +1,6 @@
 // Entrada da 404.html: o mesmo de um estudo de caso (tema, idioma e header) e o caminho pedido
 // no "terminal". textContent, nunca innerHTML: o caminho vem da URL.
-import './case.js?v=6b81161a';
+import './case.js?v=6ac729e4';
 
 const path = decodeURIComponentSafe(window.location.pathname);
 document.querySelectorAll('[data-missing-path]').forEach((el) => {

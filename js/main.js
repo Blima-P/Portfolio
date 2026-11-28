@@ -1,10 +1,10 @@
 // Ponto de entrada (ES Module). Nenhuma variável global: cada funcionalidade expõe init*().
 
-import { initContact } from './contact.js?v=88498d11';
-import { initGithub } from './github.js?v=0ce751d6';
-import { initI18n } from './i18n.js?v=33ce3547';
+import { initContact } from './contact.js?v=14435fee';
+import { initGithub } from './github.js?v=4156210a';
+import { initI18n } from './i18n.js?v=2b4a2ea5';
 import { initParticles } from './particles.js?v=b9d98b59';
-import { initTheme } from './theme.js?v=5bdcb7c6';
+import { initTheme } from './theme.js?v=18ebb15a';
 import { initTyping } from './typing.js?v=f1b2c871';
 import { initUI } from './ui.js?v=3ce02871';
 
@@ -23,7 +23,7 @@ initGithub();
 let terminal;
 function toggleTerminal() {
   // A mesma promessa atende pressionamentos rápidos: os toggles ficam na ordem certa.
-  terminal ??= import('./terminal.js?v=061a5321');
+  terminal ??= import('./terminal.js?v=58ad1db1');
   terminal
     .then((module) => module.toggleTerminal())
     .catch((err) => {

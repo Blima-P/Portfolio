@@ -9,7 +9,7 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { listPages } from '../../scripts/pages.mjs';
-import { inlineScriptHashes, stampCsp, stampSite } from '../../scripts/stamp-assets.mjs';
+import { inlineScriptHashes, relativeImports, stampCsp, stampSite } from '../../scripts/stamp-assets.mjs';
 
 let root;
 
@@ -191,4 +191,27 @@ test('CSP e Referrer-Policy reais: a mesma política em todas as páginas public
     }
     assert.match(html, /<meta name="referrer" content="strict-origin-when-cross-origin" \/>/, page);
   }
+});
+
+test('relativeImports acha imports estáticos, dinâmicos e de efeito, sem o ?v=', () => {
+  const source = [
+    "import { a } from './a.js?v=1234abcd';",
+    'import "../b.js";',
+    "import{c}from'./c.js'",
+    "const d = await import ( './d.js' );",
+    "export { e } from './e.js';",
+  ].join('\n');
+  assert.deepEqual(relativeImports(source), ['./a.js', '../b.js', './c.js', './d.js', './e.js']);
+});
+
+test('relativeImports ignora o que não é módulo local .js', () => {
+  const source = [
+    "import x from 'https://cdn.example/x.js';",
+    "import fs from 'node:fs';",
+    "import y from 'pacote';",
+    "import z from './z.mjs';",
+    "import data from './dados.json' with { type: 'json' };",
+    "const css = 'from ./nao.js';",
+  ].join('\n');
+  assert.deepEqual(relativeImports(source), []);
 });

@@ -1,9 +1,9 @@
 // Terminal (easter egg): botão >_ do menu, Ctrl + K ou Ctrl + `. Carregado sob demanda pelo main.js.
 // <dialog> modal nativo: foco preso e devolvido a quem abriu, Esc fecha, saída anunciada (aria-live).
 
-import { copyText } from './contact.js?v=88498d11';
-import { changeLanguage, getLanguage, t } from './i18n.js?v=33ce3547';
-import { setTheme } from './theme.js?v=5bdcb7c6';
+import { copyText } from './contact.js?v=14435fee';
+import { changeLanguage, getLanguage, t } from './i18n.js?v=2b4a2ea5';
+import { setTheme } from './theme.js?v=18ebb15a';
 
 const CLEAR = Symbol('clear');
 const EXIT = Symbol('exit');
@@ -195,26 +195,36 @@ function addLink(text, href, newTab) {
   output.scrollTop = output.scrollHeight;
 }
 
+/** Separa o comando (já sem espaços nas pontas) em nome e argumento. */
+export function parseCommand(cmd) {
+  const [name, ...rest] = cmd.split(/\s+/);
+  return { name, arg: rest.join(' ') };
+}
+
+/** Resposta do comando no idioma, ou undefined. hasOwn evita "constructor" e "__proto__". */
+export function findCommand(lang, name) {
+  const dict = commands[Object.hasOwn(commands, lang) ? lang : 'en'];
+  return Object.hasOwn(dict, name) ? dict[name] : undefined;
+}
+
 function processCommand(cmd) {
   const lang = getLang();
-  const dict = commands[lang];
-  const [name, ...rest] = cmd.split(/\s+/);
+  const { name, arg } = parseCommand(cmd);
 
   addLine(`→ ${cmd}`, 'command');
 
-  // hasOwn evita que "constructor" ou "__proto__" sejam tratados como comandos.
-  if (!Object.hasOwn(dict, name)) {
+  const response = findCommand(lang, name);
+  if (response === undefined) {
     addLine(messages[lang].notFound(name), 'error');
     return;
   }
 
-  const response = dict[name];
   if (response === CLEAR) {
     output.replaceChildren();
   } else if (response === EXIT) {
     closeTerminal();
   } else if (typeof response === 'function') {
-    response(rest.join(' '), messages[lang]);
+    response(arg, messages[lang]);
   } else {
     response.split('\n').forEach((line) => addLine(line, 'response'));
   }
@@ -229,39 +239,46 @@ function commonPrefix(words) {
 }
 
 /**
- * Autocompletar do Tab (comando ou argumento de open/theme/lang): devolve true só quando agiu
- * (completou ou listou opções). Sem prefixo, sem correspondência ou já completo, o Tab segue o foco.
+ * Autocompletar do Tab (comando ou argumento de open/theme/lang), puro: devolve { value } com o
+ * texto completado, { list } com as opções quando não há o que completar, ou null quando o Tab deve
+ * seguir o foco (sem prefixo, sem correspondência ou já completo).
  */
-function complete() {
-  const value = input.value.toLowerCase();
+export function completeInput(text, lang) {
+  const value = text.toLowerCase();
   let base = '';
   let prefix = value;
-  let options = Object.keys(commands[getLang()]);
+  let options = Object.keys(commands[Object.hasOwn(commands, lang) ? lang : 'en']);
   const withArg = /^(\S+) (\S*)$/.exec(value);
   if (withArg) {
-    if (!Object.hasOwn(ARGS, withArg[1])) return false;
+    if (!Object.hasOwn(ARGS, withArg[1])) return null;
     base = `${withArg[1]} `;
     [, , prefix] = withArg;
     options = ARGS[withArg[1]];
   } else if (!value || /\s/.test(value)) {
-    return false;
+    return null;
   }
 
   const names = options.filter((name) => name.startsWith(prefix));
-  if (!names.length) return false;
+  if (!names.length) return null;
   if (names.length === 1) {
     // Comando que pede argumento ganha o espaço, como no bash: o próximo Tab lista as opções.
     const done = base + names[0] + (!base && Object.hasOwn(ARGS, names[0]) ? ' ' : '');
-    if (done === value) return false;
-    input.value = done;
-    return true;
+    return done === value ? null : { value: done };
   }
   const common = commonPrefix(names);
-  if (common.length > prefix.length) {
-    input.value = base + common;
+  if (common.length > prefix.length) return { value: base + common };
+  return { list: names };
+}
+
+/** Aplica o autocompletar ao campo; devolve true só quando agiu (completou ou listou opções). */
+function complete() {
+  const result = completeInput(input.value, getLang());
+  if (!result) return false;
+  if (result.value !== undefined) {
+    input.value = result.value;
     return true;
   }
-  const list = names.join('  ');
+  const list = result.list.join('  ');
   if (output.lastElementChild?.textContent !== list) addLine(list, 'system');
   return true;
 }
