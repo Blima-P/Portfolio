@@ -1,0 +1,65 @@
+// Regressão visual: cada página em 390, 820 e 1440 px, nos dois temas, comparada pixel a pixel com
+// as referências em tests/visual.spec.mjs-snapshots/. Só roda no CI, dentro da imagem oficial do
+// Playwright (mesma versão do @playwright/test, ver quality.yml): fontes e antialiasing de outro
+// sistema mudam pixels sem mudar o site. Referências novas: README, "Regressão visual".
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+import { expect, test } from '@playwright/test';
+
+import { listPages } from '../scripts/pages.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const PAGES = await listPages(ROOT);
+// Dados reais congelados: a API do GitHub muda (estrelas, descrições) sem o site mudar.
+const REPOS = JSON.parse(await readFile(new URL('fixtures/github-repos.json', import.meta.url), 'utf8'));
+
+const VIEWPORTS = [
+  { width: 390, height: 844 },
+  { width: 820, height: 1180 },
+  { width: 1440, height: 900 },
+];
+const THEMES = ['dark', 'light'];
+
+// As partículas são sorteadas a cada carga: o canvas sai da captura (o resto do hero continua).
+const HIDE_RANDOM = '.hero__particles { visibility: hidden !important; }';
+
+test.skip(process.platform !== 'linux', 'Referências geradas no Linux do CI (imagem do Playwright).');
+
+test.use({ reducedMotion: 'reduce' });
+
+for (const viewport of VIEWPORTS) {
+  for (const theme of THEMES) {
+    for (const file of PAGES) {
+      const name = file.replace(/\.html$/, '').replace('/', '-');
+
+      test(`${name} em ${viewport.width} px, tema ${theme}`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+        await page.route('https://api.github.com/**', (route) => route.fulfill({ json: REPOS }));
+
+        await page.goto(`./${file === 'index.html' ? '' : file}`);
+        await page.evaluate(() => document.fonts.ready);
+
+        // Rola a página inteira: as seções se revelam e as imagens lazy carregam, como para o visitante.
+        await page.evaluate(async () => {
+          const step = Math.max(200, Math.floor(innerHeight * 0.8));
+          for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+            scrollTo(0, y);
+            await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
+          }
+          scrollTo(0, 0);
+        });
+        await expect
+          .poll(() => page.evaluate(() => [...document.images].every((img) => img.complete)))
+          .toBe(true);
+        if (file === 'index.html') await expect(page.locator('.github-card')).toHaveCount(REPOS.length);
+
+        await expect(page).toHaveScreenshot(`${name}-${viewport.width}-${theme}.png`, {
+          fullPage: true,
+          style: HIDE_RANDOM,
+        });
+      });
+    }
+  }
+}
