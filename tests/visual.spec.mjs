@@ -21,9 +21,6 @@ const VIEWPORTS = [
 ];
 const THEMES = ['dark', 'light'];
 
-// As partículas são sorteadas a cada carga: o canvas sai da captura (o resto do hero continua).
-const HIDE_RANDOM = '.hero__particles { visibility: hidden !important; }';
-
 test.skip(process.platform !== 'linux', 'Referências geradas no Linux do CI (imagem do Playwright).');
 
 test.use({ reducedMotion: 'reduce' });
@@ -55,10 +52,11 @@ for (const viewport of VIEWPORTS) {
           .toBe(true);
         if (file === 'index.html') await expect(page.locator('.github-card')).toHaveCount(REPOS.length);
 
-        await expect(page).toHaveScreenshot(`${name}-${viewport.width}-${theme}.png`, {
-          fullPage: true,
-          style: HIDE_RANDOM,
-        });
+        // As partículas são sorteadas a cada carga: o canvas sai da página (o resto do hero fica).
+        // Esconder com a opção `style` não bastou: o canvas continuava saindo na captura do CI.
+        await page.evaluate(() => document.getElementById('particles-canvas')?.remove());
+
+        await expect(page).toHaveScreenshot(`${name}-${viewport.width}-${theme}.png`, { fullPage: true });
       });
     }
   }
