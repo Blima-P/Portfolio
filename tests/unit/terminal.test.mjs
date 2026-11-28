@@ -17,7 +17,9 @@ test('findCommand acha os comandos nos dois idiomas', () => {
   for (const lang of LANGS) {
     assert.equal(typeof findCommand(lang, 'help'), 'string', lang);
     assert.equal(typeof findCommand(lang, 'open'), 'function', lang);
-    assert.notEqual(findCommand(lang, 'clear'), undefined, lang);
+    assert.equal(typeof findCommand(lang, 'clear'), 'symbol', lang);
+    assert.equal(typeof findCommand(lang, 'exit'), 'symbol', lang);
+    assert.notEqual(findCommand(lang, 'clear'), findCommand(lang, 'exit'), lang);
   }
   assert.notEqual(findCommand('en', 'help'), findCommand('pt-br', 'help'));
 });

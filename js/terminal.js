@@ -1,9 +1,9 @@
 // Terminal (easter egg): botão >_ do menu, Ctrl + K ou Ctrl + `. Carregado sob demanda pelo main.js.
 // <dialog> modal nativo: foco preso e devolvido a quem abriu, Esc fecha, saída anunciada (aria-live).
 
-import { copyText } from './contact.js?v=14435fee';
-import { changeLanguage, getLanguage, t } from './i18n.js?v=2b4a2ea5';
-import { setTheme } from './theme.js?v=18ebb15a';
+import { copyText } from './contact.js?v=da7beced';
+import { changeLanguage, getLanguage, t } from './i18n.js?v=c145543f';
+import { setTheme } from './theme.js?v=6ca3b99a';
 
 const CLEAR = Symbol('clear');
 const EXIT = Symbol('exit');

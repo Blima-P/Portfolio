@@ -3,7 +3,7 @@
 // barra do navegador (meta theme-color), lida do token --color-bg para não duplicar a paleta, e a
 // troca animada (View Transitions; instantânea sem suporte ou com movimento reduzido).
 
-import { translateElement } from './i18n.js?v=2b4a2ea5';
+import { translateElement } from './i18n.js?v=c145543f';
 
 const THEME_KEY = 'theme';
 
