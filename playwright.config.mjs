@@ -18,9 +18,18 @@ export default defineConfig({
     locale: 'pt-BR',
     trace: 'retain-on-failure',
   },
+  // Regressão visual (tests/visual.spec.mjs) só no projeto "visual", fora do npm run verify: as
+  // referências valem para o Linux do CI. No CI, uma referência faltando reprova em vez de ser criada.
+  updateSnapshots: process.env.CI ? 'none' : 'missing',
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', testIgnore: ['unit/**', 'visual.spec.mjs'], use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile', testIgnore: ['unit/**', 'visual.spec.mjs'], use: { ...devices['Pixel 7'] } },
+    // Larguras definidas no próprio teste; escala 1 mantém as referências leves.
+    {
+      name: 'visual',
+      testMatch: 'visual.spec.mjs',
+      use: { ...devices['Desktop Chrome'], deviceScaleFactor: 1 },
+    },
   ],
   webServer: {
     command: `node scripts/serve-site.mjs --port ${PORT}`,

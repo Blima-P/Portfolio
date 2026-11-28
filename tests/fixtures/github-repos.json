@@ -1,0 +1,47 @@
+[
+  {
+    "archived": false,
+    "description": "💣 Campo Minado multiplayer no terminal em C — Trabalho de Sistemas Operacionais com threads e semáforos POSIX. ",
+    "fork": false,
+    "html_url": "https://github.com/Blima-P/Campo-minado",
+    "language": "C",
+    "name": "Campo-minado",
+    "stargazers_count": 3
+  },
+  {
+    "archived": false,
+    "description": "API REST de carteira digital: depósitos, transferências e extrato com transações ACID, idempotência e autenticação JWT. Java 21, Spring Boot 4, Spring Modulith e PostgreSQL.",
+    "fork": false,
+    "html_url": "https://github.com/Blima-P/carteira-api",
+    "language": "Java",
+    "name": "carteira-api",
+    "stargazers_count": 1
+  },
+  {
+    "archived": false,
+    "description": "Repositório do projeto ERP Acadêmico, desenvolvido para a matéria de Programação Web (Terça-feira - Noturno) da UCB, sob a orientação do Professor João Evangelista. Construído com React.js, HTML e CSS.",
+    "fork": false,
+    "html_url": "https://github.com/Blima-P/ERP-Academico",
+    "language": "JavaScript",
+    "name": "ERP-Academico",
+    "stargazers_count": 0
+  },
+  {
+    "archived": false,
+    "description": "Portfólio pessoal desenvolvido do zero com HTML5, CSS3 e JavaScript puro. Tema claro/escuro, partículas animadas, efeito de digitação, i18n (PT-BR/EN), integração com a API do GitHub e terminal easter egg — sem frameworks.",
+    "fork": false,
+    "html_url": "https://github.com/Blima-P/Portfolio",
+    "language": "JavaScript",
+    "name": "Portfolio",
+    "stargazers_count": 1
+  },
+  {
+    "archived": false,
+    "description": "♻️ Site educativo mobile-first, acessado por QR Code na lixeira de compostagem da UCB, que orienta o descarte correto de resíduos orgânicos. Projeto de extensão UCB + Enactus (2026/2).",
+    "fork": false,
+    "html_url": "https://github.com/Blima-P/SocialTech",
+    "language": "Astro",
+    "name": "SocialTech",
+    "stargazers_count": 21
+  }
+]

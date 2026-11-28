@@ -100,7 +100,9 @@ Portfolio/
 │   └── profile.jpg             # Original da foto (não é publicado; fonte do images e do og)
 ├── tests/
 │   ├── smoke.spec.mjs          # Smoke test (Playwright, desktop e mobile, sob /Portfolio/)
-│   └── unit/                   # Testes dos scripts (node --test)
+│   ├── visual.spec.mjs         # Regressão visual (só no CI, Linux; referências em visual.spec.mjs-snapshots/)
+│   ├── fixtures/               # Resposta congelada da API do GitHub para as capturas
+│   └── unit/                   # Testes dos scripts e dos módulos (node --test)
 └── assets/
     ├── favicon.svg             # Favicon do site
     ├── fonts/                  # Inter e JetBrains Mono (woff2, latin, OFL)
@@ -156,6 +158,29 @@ falha se o `?v=<hash>` estiver desatualizado, o que evita misturar HTML novo com
 cache do navegador após um deploy. O mesmo comando grava no `script-src` da Content-Security-Policy
 (meta no `<head>` de cada página) o hash SHA-256 de cada script inline; editar o script sem rodá-lo
 reprova no CI, em vez de o navegador bloquear o script em silêncio.
+
+### Regressão visual
+
+O job `visual` do CI fotografa cada página em 390, 820 e 1440 px, nos temas escuro e claro, e
+compara com as referências em `tests/visual.spec.mjs-snapshots/` (`tests/visual.spec.mjs`). As
+referências valem para um ambiente só: a imagem oficial do Playwright fixada por digest no
+`quality.yml`, porque fontes e antialiasing de outro sistema mudam pixels sem mudar o site. Fora
+do Linux, `npm run test:visual` pula os testes; num Linux fora dessa imagem eles rodam, mas podem
+divergir, e o resultado que vale é o do CI.
+
+Quando o visual mudar de propósito:
+
+1. Faça push da branch e rode o workflow **Quality** manualmente nela, com `update-snapshots`
+   marcado (Actions → Quality → Run workflow, ou
+   `gh workflow run quality.yml --ref <branch> -f update-snapshots=true`).
+2. Baixe o artefato `visual-baselines` (`gh run download <run> -n visual-baselines -D
+tests/visual.spec.mjs-snapshots`), **confira cada imagem** e commite as que mudaram.
+
+Se o job reprovar, o artefato `visual-diff` traz o que o Playwright gravou em `test-results/`:
+numa diferença de pixels, a imagem esperada, a atual e o diff de cada página (falhas de outro tipo,
+como página que não carregou, trazem só o trace).
+Ao atualizar o `@playwright/test`, atualize também a tag e o digest da imagem no `quality.yml` e gere
+as referências de novo (um teste de unidade confere que as versões batem).
 
 <br>
 

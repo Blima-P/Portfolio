@@ -6,19 +6,27 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update-snapshots:
+        description: 'Gerar as referências da regressão visual (artefato para revisar e commitar; não publica)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  # Grupo por evento: um push na main não substitui um deploy manual que ainda está na fila.
-  group: quality-${{ github.event_name }}-${{ github.ref }}
+  # Grupo por evento (e por modo, no disparo manual): um push na main não substitui um deploy manual
+  # na fila, e gerar referências visuais não substitui um deploy.
+  group: quality-${{ github.event_name }}-${{ github.ref }}${{ inputs.update-snapshots && '-snapshots' || '' }}
   # Em PR, um push novo cancela a execução antiga; na main, nenhum deploy é interrompido.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   quality:
     name: quality
+    # Gerar referências visuais não precisa das demais verificações (e nunca publica).
+    if: ${{ !inputs.update-snapshots }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -95,9 +103,61 @@ jobs:
         with:
           path: _site/
 
+  # Regressão visual em Linux fixado: a imagem oficial do Playwright na mesma versão do
+  # @playwright/test (tests/unit/visual-ci.test.mjs reprova se divergirem). Fora dela, fontes e
+  # antialiasing mudam pixels sem o site mudar. Referências: tests/visual.spec.mjs-snapshots/.
+  visual:
+    name: visual
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      # Tag legível + digest: a mesma imagem byte a byte, mesmo se a tag for republicada.
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      # Checagem comum: compara e nunca regenera (referência faltando também reprova). Diferença que
+      # some no retry também reprova: captura instável é defeito do teste, não sorte.
+      - name: Regressão visual
+        if: ${{ !inputs.update-snapshots }}
+        run: npx playwright test --project visual --update-snapshots=none --fail-on-flaky-tests
+
+      - name: Diferenças encontradas (em caso de falha)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diff
+          path: test-results/
+          retention-days: 7
+
+      # Disparo manual com update-snapshots: gera as referências para revisão humana antes do commit.
+      - name: Gerar referências
+        if: ${{ inputs.update-snapshots }}
+        run: npx playwright test --project visual --update-snapshots=all
+
+      - name: Publicar referências para revisão
+        if: ${{ inputs.update-snapshots }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-baselines
+          path: tests/visual.spec.mjs-snapshots/
+          if-no-files-found: error
+          retention-days: 7
+
   deploy:
     name: deploy
-    needs: quality
+    needs: [quality, visual]
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
