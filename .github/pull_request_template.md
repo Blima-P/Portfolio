@@ -20,7 +20,7 @@
 ## Checklist (DOD comum)
 
 - [ ] Commits em Conventional Commits, PT-BR com acentuação correta, todos com o trailer `Co-authored-by`
-- [ ] CI verde (`quality` e `pr-title`)
+- [ ] CI verde (`quality`, `visual` e `pr-title`)
 - [ ] Testado em 390 / 820 / 1440 px, nos 2 temas e nos 2 idiomas
 - [ ] Zero erros no console e zero requisições 404
 - [ ] Nenhum conteúdo inventado e nenhum dado confidencial

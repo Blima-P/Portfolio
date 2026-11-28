@@ -37,6 +37,8 @@ for (const viewport of VIEWPORTS) {
 
         await page.goto(`./${file === 'index.html' ? '' : file}`);
         await page.evaluate(() => document.fonts.ready);
+        // Os cards do GitHub entram antes da rolagem, para também passarem pelo reveal.
+        if (file === 'index.html') await expect(page.locator('.github-card')).toHaveCount(REPOS.length);
 
         // Rola a página inteira: as seções se revelam e as imagens lazy carregam, como para o visitante.
         await page.evaluate(async () => {
@@ -47,10 +49,19 @@ for (const viewport of VIEWPORTS) {
           }
           scrollTo(0, 0);
         });
+        // Tudo revelado (ui.js) e toda imagem carregada e decodificada; imagem quebrada reprova aqui.
         await expect
-          .poll(() => page.evaluate(() => [...document.images].every((img) => img.complete)))
-          .toBe(true);
-        if (file === 'index.html') await expect(page.locator('.github-card')).toHaveCount(REPOS.length);
+          .poll(() =>
+            page.evaluate(
+              () =>
+                document.querySelectorAll('.animate:not(.animate--visible)').length +
+                [...document.querySelectorAll('.section__title')].filter(
+                  (title) => !title.closest('section')?.classList.contains('section--revealed'),
+                ).length,
+            ),
+          )
+          .toBe(0);
+        await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode())));
 
         // As partículas são sorteadas a cada carga: o canvas sai da página (o resto do hero fica).
         // Esconder com a opção `style` não bastou: o canvas continuava saindo na captura do CI.

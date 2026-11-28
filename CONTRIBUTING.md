@@ -31,6 +31,9 @@ O CI (`quality`) roda o mesmo `verify`, checa links e passa pelo portão do Ligh
 desempenho ≥ 90, acessibilidade/boas práticas/SEO = 100, LCP ≤ 2,5 s, CLS ≤ 0,05, peso ≤ 400 KB, cada um pela
 mediana de 3 rodadas); nada entra na `main` com ele vermelho.
 
+Mudou algo visível? O job `visual` compara as páginas com as referências e reprova. Gere as novas
+no CI e revise-as antes de commitar, como explica a seção "Regressão visual" do README.
+
 ## Padrões
 
 - **Idioma:** textos da interface, commits e PRs em PT-BR com acentuação; identificadores em ASCII.
@@ -51,7 +54,7 @@ mediana de 3 rodadas); nada entra na `main` com ele vermelho.
    `Co-authored-by: Nome <email>` no último parágrafo da mensagem.
 4. PR seguindo o template, com `Closes #<issue>`. O **título** também segue Conventional Commits
    (o check `pr-title` valida), porque vira o assunto do commit no squash merge.
-5. Merge somente por squash, com `quality` e `pr-title` verdes.
+5. Merge somente por squash, com `quality`, `visual` e `pr-title` verdes.
 
 O andamento público fica nas [issues](https://github.com/Blima-P/Portfolio/issues) e nos
 [milestones](https://github.com/Blima-P/Portfolio/milestones), com critérios de pronto em cada um.

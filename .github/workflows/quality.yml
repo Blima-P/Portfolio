@@ -16,8 +16,9 @@ permissions:
   contents: read
 
 concurrency:
-  # Grupo por evento: um push na main não substitui um deploy manual que ainda está na fila.
-  group: quality-${{ github.event_name }}-${{ github.ref }}
+  # Grupo por evento (e por modo, no disparo manual): um push na main não substitui um deploy manual
+  # na fila, e gerar referências visuais não substitui um deploy.
+  group: quality-${{ github.event_name }}-${{ github.ref }}${{ inputs.update-snapshots && '-snapshots' || '' }}
   # Em PR, um push novo cancela a execução antiga; na main, nenhum deploy é interrompido.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -126,10 +127,11 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      # Checagem comum: compara e nunca regenera (referência faltando também reprova).
+      # Checagem comum: compara e nunca regenera (referência faltando também reprova). Diferença que
+      # some no retry também reprova: captura instável é defeito do teste, não sorte.
       - name: Regressão visual
         if: ${{ !inputs.update-snapshots }}
-        run: npx playwright test --project visual --update-snapshots=none
+        run: npx playwright test --project visual --update-snapshots=none --fail-on-flaky-tests
 
       - name: Diferenças encontradas (em caso de falha)
         if: failure()
