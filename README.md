@@ -8,59 +8,90 @@
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Blima-P)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/pedrobragadelima/)
 
----
-
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Canvas API](https://img.shields.io/badge/Canvas_API-FF6F00?style=flat-square&logo=html5&logoColor=white)
-
 </div>
 
-<br>
+Portfólio pessoal em **HTML, CSS e JavaScript puro**, sem framework e sem etapa de build, publicado
+no GitHub Pages: <https://blima-p.github.io/Portfolio/>. Além do conteúdo, o repositório serve de
+prova de como trabalho: cada mudança passa por issue, PR e um CI com lint, validação de
+HTML, testes de acessibilidade, testes ponta a ponta, regressão visual e orçamento de desempenho.
 
-> Portfólio pessoal desenvolvido do zero com **HTML5, CSS3 e JavaScript puro** — sem frameworks e sem etapa de build.
-> Design dark-mode-first com estética tech, animações suaves e totalmente responsivo.
+| Tema escuro | Tema claro |
+| :---: | :---: |
+| ![Home do portfólio no tema escuro, a 1440 px](.github/readme/home-escuro.png) | ![Home do portfólio no tema claro, a 1440 px](.github/readme/home-claro.png) |
 
-<br>
+<sub>Capturas de 30/11/2026, a 1440 × 900 px, com movimento reduzido.</sub>
+
+## 📊 Métricas
+
+| O quê | Resultado | Como foi medido |
+| --- | --- | --- |
+| Lighthouse (celular) | **100** em Desempenho, Acessibilidade, Boas práticas e SEO | Lighthouse 13.6, perfil mobile padrão, home publicada; mediana de 3 rodadas em 30/11/2026 |
+| Carregamento da home | LCP 1,1 s · TBT 9 ms · CLS 0,002 · 198 KiB transferidos | Mesmas 3 rodadas (mediana) |
+| Antes da reformulação | Desempenho 74 · Acessibilidade 95 · LCP 8,1 s · 1.254 KiB | Lighthouse mobile no site publicado, 17/11/2026 (antes da reformulação v3) |
+| Acessibilidade automática | 0 violações do axe-core (WCAG 2.2 A/AA) | 4 páginas × 2 temas × 2 idiomas, mais menu do celular e terminal abertos, a cada PR |
+| Testes | 63 unitários · 214 casos Playwright · 24 capturas de regressão visual | `node --test`; smoke e axe em desktop e celular (no CI da `main` em 30/11: 203 aprovados e 11 pulados, específicos de um dos projetos); 4 páginas × 3 larguras × 2 temas |
+
+No CI, o Lighthouse CI reprova o PR se as asserções de `lighthouserc.json` (mediana de 3 rodadas)
+falharem.
 
 ## ✨ Funcionalidades
 
 | | Funcionalidade | Detalhes |
 |:---:|---|---|
-| 🎨 | **Tema Claro / Escuro** | Alternância com persistência via localStorage; o tema novo é revelado em círculo a partir do botão (View Transitions), instantâneo com movimento reduzido |
-| 🌐 | **Bilíngue (PT-BR / EN)** | PT-BR por padrão, detecção pelo idioma do navegador e troca dinâmica de conteúdo |
-| ⌨️ | **Linha de Terminal** | Comandos digitados no hero, decorativos (`aria-hidden`) e parados com movimento reduzido |
-| 🔮 | **Sistema de Partículas** | Canvas com linhas de conexão, densidade proporcional à tela e pausa fora da viewport |
-| 📜 | **Scroll-Spy** | Destaque automático do link ativo no menu |
-| 🎭 | **Animações de Scroll** | Efeitos de revelação com Intersection Observer |
-| 📊 | **Habilidades com Evidências** | Exemplos concretos de uso das tecnologias, sem porcentagens arbitrárias |
-| 🗂️ | **Projetos enxutos** | 5 cards com links padronizados (ícone + texto) para código e site no ar |
-| 📅 | **Linha do Tempo** | Timeline visual da jornada profissional |
-| 🏅 | **Cursos e Aprendizado** | Formação complementar, sem apresentar cursos como certificações profissionais |
-| 🐙 | **Integração GitHub** | Seleção explícita de projetos com dados atualizados via GitHub REST API |
-| ✉️ | **Contato** | E-mail visível com botão "Copiar" (Clipboard API com fallback e anúncio para leitor de tela) e cards para GitHub, LinkedIn, currículo (PT ou EN, conforme o idioma) e Lattes |
-| 💻 | **Terminal** | Botão `>_` no menu, Ctrl + K ou Ctrl + \` (funciona no ABNT2); diálogo acessível com foco preso e devolvido, histórico (↑/↓) e Tab que completa comandos e argumentos. Comandos `open <projeto>`, `cv`, `email`, `theme`, `lang`, `whoami`; carregado só quando aberto |
-| 📱 | **Totalmente Responsivo** | Menu hambúrguer para mobile + layouts adaptativos |
-| 🖨️ | **Versão impressa** | Imprimir ou salvar como PDF (A4) gera um currículo de até 2 folhas: fundo branco, sem header, partículas, botões nem terminal, com as URLs dos projetos e contatos |
+| 🎨 | **Tema claro / escuro** | Escolha salva no `localStorage`; nos navegadores com View Transitions, o tema novo é revelado em círculo a partir do botão; sem elas ou com movimento reduzido, a troca é instantânea |
+| 🌐 | **Bilíngue (PT-BR / EN)** | HTML estático em português; inglês pela detecção do navegador ou pelo botão, com a escolha salva |
+| ⌨️ | **Linha de terminal** | Comandos digitados no hero, decorativos (`aria-hidden`) e parados com movimento reduzido |
+| 🔮 | **Partículas** | Canvas com linhas de conexão, densidade proporcional à tela, pausa fora da tela e quadro parado com movimento reduzido |
+| 📜 | **Navegação** | Scroll-spy com `IntersectionObserver`, menu do celular acessível (Esc, foco devolvido) e skip link |
+| 🗂️ | **Projetos** | 5 cards com link para o código (e para o site no ar, quando existe); estudos de caso da Carteira API e do SocialTech em páginas próprias |
+| 📊 | **Competências com evidências** | Agrupadas por área, com nível honesto e link para a prova, sem porcentagens |
+| 🏅 | **Certificações e cursos** | Certificação com link de verificação e formação complementar separadas |
+| 🐙 | **Repositórios do GitHub** | Cinco repositórios selecionados, com dados da API do GitHub e aviso se ela falhar |
+| ✉️ | **Contato** | E-mail visível com botão "Copiar" (com alternativa e anúncio para leitor de tela) e cards para GitHub, LinkedIn, currículo (PT ou EN, conforme o idioma) e Lattes |
+| 💻 | **Terminal** | Botão `>_` no menu, Ctrl + \` ou Ctrl + K (alternativa para o ABNT2, onde o acento grave é tecla morta); diálogo acessível com histórico (↑/↓) e Tab que completa comandos. Comandos `open <projeto>`, `cv`, `email`, `theme`, `lang`, `whoami`; carregado só quando aberto |
+| 🖨️ | **Versão impressa** | Imprimir ou salvar como PDF (A4) gera um currículo de até 2 folhas, com as URLs dos projetos e contatos |
+| 🚫 | **Página 404** | No estilo do terminal, mostrando o caminho pedido |
 
-<br>
+## 🏗️ Arquitetura
 
-## 🛠️ Tecnologias
+Cada página tem um único módulo de entrada; o resto são ES Modules nativos, sem variáveis globais.
+As referências locais a CSS e JS levam `?v=<hash>` do conteúdo do arquivo e, nos módulos, também das
+dependências (`npm run stamp`).
 
+```mermaid
+flowchart LR
+  subgraph Entradas
+    main[main.js<br/>home]
+    case[case.js<br/>estudos de caso]
+    nf[not-found.js<br/>404]
+  end
+  nf --> case
+  case --> i18n & theme & ui
+  main --> i18n & theme & ui & typing[typing.js] & particles[particles.js] & contact[contact.js] & github[github.js]
+  main -. "import() na 1ª abertura" .-> terminal[terminal.js]
+  terminal --> contact & i18n & theme
+  contact --> i18n
+  github --> i18n
+  theme --> i18n
+  i18n[i18n.js] --> translations[translations.js<br/>dados puros]
+  github -. fetch .-> api[(API do GitHub)]
 ```
-Frontend        HTML5 (semântico) · CSS3 (Grid, Flexbox, Variáveis) · JS Vanilla (ES Modules)
-Gráficos        Canvas API (sistema de partículas)
-APIs            GitHub REST API
-Otimização      Intersection Observer · requestAnimationFrame · content-visibility
-Design          CSS Custom Properties · Responsivo mobile-first · Tema Claro/Escuro
-Tipografia      Inter + JetBrains Mono hospedadas localmente (sem Google Fonts)
-Qualidade       ESLint · Stylelint · Prettier · html-validate · Playwright · Lighthouse CI · lychee
-```
 
-<br>
+`translations.js` não toca em `window` nem no DOM: o mesmo módulo é usado pelo navegador e pelo
+verificador de i18n (`scripts/check-i18n.mjs`), que roda em Node.
 
-## 📁 Estrutura do Projeto
+### Decisões de arquitetura
+
+As decisões que moldam o código estão registradas em [`docs/adr/`](docs/adr/README.md), com contexto,
+consequências e links para os PRs:
+
+- [0001 — HTML, CSS e JavaScript puro, sem etapa de build](docs/adr/0001-html-css-js-puro-sem-build.md)
+- [0002 — ES Modules e cache-busting por hash do conteúdo](docs/adr/0002-es-modules-e-cache-busting.md)
+- [0003 — i18n com HTML estático em português e verificador de paridade](docs/adr/0003-i18n-html-estatico-e-paridade.md)
+- [0004 — Animações só com propósito, e todas respeitam `prefers-reduced-motion`](docs/adr/0004-animacoes-com-proposito.md)
+
+A história das versões está no [CHANGELOG](CHANGELOG.md).
+## 📁 Estrutura do projeto
 
 ```
 Portfolio/
@@ -96,11 +127,14 @@ Portfolio/
 │   ├── html.mjs                # Leitura mínima de HTML: comentários, <script>, <meta> e atributos
 │   ├── pack-site.mjs           # Monta _site/ (só o que vai ao ar), gera o sitemap e confere referências
 │   └── serve-site.mjs          # Servidor local sob /Portfolio/, igual ao GitHub Pages
+├── docs/adr/                   # Registros de decisão de arquitetura
+├── CHANGELOG.md                # Histórico de versões
 ├── design/
 │   └── profile.jpg             # Original da foto (não é publicado; fonte do images e do og)
 ├── tests/
 │   ├── smoke.spec.mjs          # Smoke test (Playwright, desktop e mobile, sob /Portfolio/)
-│   ├── visual.spec.mjs         # Regressão visual (só no CI, Linux; referências em visual.spec.mjs-snapshots/)
+│   ├── a11y.spec.mjs           # axe-core em todas as páginas, 2 temas e 2 idiomas; reflow
+│   ├── visual.spec.mjs         # Regressão visual (só em Linux; vale a do CI; referências em visual.spec.mjs-snapshots/)
 │   ├── fixtures/               # Resposta congelada da API do GitHub para as capturas
 │   └── unit/                   # Testes dos scripts e dos módulos (node --test)
 └── assets/
@@ -110,28 +144,27 @@ Portfolio/
     └── cv/                     # Currículo em PDF (PT e EN, conforme o idioma do site)
 ```
 
-<br>
+## 🚀 Como rodar
 
-## 🚀 Como Rodar
+Requer Node.js 22.22.0 ou superior.
 
 ```bash
-# Clone o repositório
 git clone https://github.com/Blima-P/Portfolio.git
 cd Portfolio
-
-# Sirva por HTTP (os ES Modules não carregam via file://)
 npm ci
-npm run serve    # http://localhost:3000/Portfolio/
+npm run serve    # http://localhost:3000/Portfolio/ (os ES Modules não carregam via file://)
 ```
 
 O `npm run serve` imita o GitHub Pages: o site fica sob `/Portfolio/` e só os arquivos publicados
 são servidos, então um caminho absoluto (`/css/…`) ou um arquivo fora do artefato dá 404 já na
-máquina local. Páginas novas em `projetos/` entram sozinhas em todas as verificações
-(`scripts/pages.mjs`) e declaram `<html data-page="id">`, com título e descrição traduzidos nas
+máquina local. Páginas novas em `projetos/` entram sozinhas nas verificações que usam a lista de páginas
+(`scripts/pages.mjs`; o Lighthouse CI mede só a home) e declaram `<html data-page="id">`, com título e descrição traduzidos nas
 chaves `page.<id>.title` e `page.<id>.description`.
 
-Não há etapa de build: o que está no repositório é o que vai para o GitHub Pages. O deploy é feito
-pelo GitHub Actions **sob demanda**: o push na `main` só roda as verificações; a publicação acontece
+### Publicação
+
+Não há etapa de build: CSS e JavaScript vão ao ar como estão no repositório. O deploy é feito pelo
+GitHub Actions **sob demanda**: o push na `main` só roda as verificações; a publicação acontece
 quando o workflow é disparado à mão, e **somente depois** de todas as verificações passarem, com um
 artefato que contém apenas os arquivos públicos (`npm run pack:site`). Nesse passo, o ano e o
 "atualizado em" do rodapé recebem a data do commit publicado, e o `sitemap.xml` é gerado com a URL
@@ -142,8 +175,6 @@ gh workflow run quality.yml --ref main   # verifica e publica o estado atual da 
 ```
 
 ### Verificações de qualidade
-
-Requer Node.js 22+.
 
 ```bash
 npm ci
@@ -156,7 +187,7 @@ npm run format    # formata com Prettier e atualiza o ?v=<hash> dos assets
 Ao editar qualquer CSS ou JS, rode `npm run stamp` (ou `npm run format`) antes do commit: o CI
 falha se o `?v=<hash>` estiver desatualizado, o que evita misturar HTML novo com CSS/JS antigos do
 cache do navegador após um deploy. O mesmo comando grava no `script-src` da Content-Security-Policy
-(meta no `<head>` de cada página) o hash SHA-256 de cada script inline; editar o script sem rodá-lo
+(meta no `<head>` de cada página) o hash SHA-256 de cada script inline executável; editar o script sem rodá-lo
 reprova no CI, em vez de o navegador bloquear o script em silêncio.
 
 ### Regressão visual
@@ -171,7 +202,7 @@ divergir, e o resultado que vale é o do CI.
 Quando o visual mudar de propósito:
 
 1. Faça push da branch e rode o workflow **Quality** manualmente nela, com `update-snapshots`
-   marcado (Actions → Quality → Run workflow, ou
+   marcado (Actions → Qualidade → Run workflow, ou
    `gh workflow run quality.yml --ref <branch> -f update-snapshots=true`).
 2. Baixe o artefato `visual-baselines` (`gh run download <run> -n visual-baselines -D
 tests/visual.spec.mjs-snapshots`), **confira cada imagem** e commite as que mudaram.
@@ -182,36 +213,25 @@ como página que não carregou, trazem só o trace).
 Ao atualizar o `@playwright/test`, atualize também a tag e o digest da imagem no `quality.yml` e gere
 as referências de novo (um teste de unidade confere que as versões batem).
 
-<br>
+## 🤝 Contribuição
+
+O fluxo está no [CONTRIBUTING.md](CONTRIBUTING.md): issue pelos formulários, branch por fatia, commits
+em Conventional Commits, PR pelo template, CI verde (`quality`, `visual` e `pr-title`) e merge
+squash. Vulnerabilidades: veja a [política de segurança](SECURITY.md).
 
 ## 🎯 Seções
 
 | Seção | Descrição |
 |---|---|
 | **Hero** | Selo de disponibilidade, nome, cargo, proposta de valor, prova com link (SocialTech), linha de terminal, partículas de fundo, botões de ação |
-| **Sobre** | Foto, bio, dados de localização/graduação/disponibilidade |
+| **Sobre** | Foto, bio, dados de localização/graduação/disponibilidade e faixa "Provas no código" |
 | **Experiência** | Linha do tempo da jornada profissional |
 | **Projetos** | SocialTech em destaque (projeto concluído e no ar: papel, números com link para a prova e estudo de caso), Carteira API (com estudo de caso em página própria), ERP Acadêmico, Campo-minado e Painel Semanal (PWA offline), com contexto e participação |
-| **Competências** | Agrupadas por área (Backend, Front-end, Dados, DevOps), com nível honesto ("no ar", "em projeto", "estudando") e link para a evidência |
-| **Cursos** | Formação complementar, distinta de certificações profissionais |
+| **Competências** | Agrupadas por área (Backend, Front-end, Dados, DevOps), com nível honesto e link para a evidência |
+| **Certificações e cursos** | Certificação com link de verificação e formação complementar |
 | **GitHub** | Cards dos cinco repositórios selecionados (SocialTech primeiro), com dados atualizados via API do GitHub |
 | **Contato** | E-mail copiável, GitHub, LinkedIn, currículo (PDF) e Lattes |
 | **Rodapé** | Autoria, "feito à mão, sem frameworks", link do código-fonte e data da última atualização |
-
-<br>
-
-## 💡 Ideias para a Seção Sobre
-
-Sugestões para tornar a seção "Sobre" ainda mais impactante:
-
-- **Credenciais Verificáveis** — Adicionar links públicos dos certificados de conclusão dos cursos
-- **"Estudando Atualmente"** — Badge ou chip destacando o que você está aprendendo no momento
-- **Lema Pessoal** — Uma frase de impacto curta que defina sua filosofia como dev
-- **Foto Interativa** — Ao passar o mouse, trocar para uma foto mais casual/divertida com CSS
-- **Cards de Curiosidades** — Pequenos cards como "☕ Cafés por dia: 3" ou "🎮 Gamer nas horas vagas"
-- **Mini-Timeline** — Linha do tempo compacta dentro do Sobre mostrando formação + experiência
-
-<br>
 
 ## 📬 Contato
 
@@ -224,10 +244,8 @@ Sugestões para tornar a seção "Sobre" ainda mais impactante:
 
 </div>
 
-<br>
-
 ---
 
 <div align="center">
-  <sub>Feito com ❤️ por <strong>Pedro Braga</strong> — HTML, CSS e JavaScript puro. Sem frameworks.</sub>
+  <sub>Feito por <strong>Pedro Braga</strong> — HTML, CSS e JavaScript puro, sem frameworks. Licença <a href="LICENSE">MIT</a>.</sub>
 </div>
