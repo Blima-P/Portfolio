@@ -40,7 +40,8 @@ backend Java júnior, com governança de repositório, acessibilidade, desempenh
   reflow a 320 e 640 px ([#112]), testes unitários de tradução e do terminal ([#135]) e regressão
   visual no CI ([#137]).
 - Registros de decisão de arquitetura em `docs/adr/`: sem build ([#145]), ES Modules e cache-busting
-  ([#146]), i18n ([#147]) e animações ([#148]); este CHANGELOG e versão no `package.json`.
+  ([#146]), i18n ([#147]) e animações ([#148]); este CHANGELOG e versão no `package.json`
+  ([#149]); README reescrito com captura, métricas reais e arquitetura ([#151]).
 
 ### Alterado
 
@@ -224,3 +225,5 @@ Site original, construído entre março e outubro de 2026 em HTML, CSS e JavaScr
 [#146]: https://github.com/Blima-P/Portfolio/pull/146
 [#147]: https://github.com/Blima-P/Portfolio/pull/147
 [#148]: https://github.com/Blima-P/Portfolio/pull/148
+[#149]: https://github.com/Blima-P/Portfolio/pull/149
+[#151]: https://github.com/Blima-P/Portfolio/pull/151
