@@ -78,7 +78,7 @@ jobs:
             --root-dir ${{ github.workspace }}
             --remap 'https://blima-p\.github\.io/Portfolio/ file://${{ github.workspace }}/'
             --remap 'file://${{ github.workspace }}/Portfolio(/|$) file://${{ github.workspace }}/'
-            index.html 404.html 'projetos/*.html' README.md CONTRIBUTING.md SECURITY.md
+            index.html 404.html 'projetos/*.html' README.md CONTRIBUTING.md SECURITY.md 'docs/adr/*.md'
 
       # Portão de desempenho (lighthouserc.json): asserções em erro, cada uma pela mediana de 3 rodadas.
       # A API do GitHub fica bloqueada na medição: do IP compartilhado do runner ela devolve 403 (limite de

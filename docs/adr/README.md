@@ -1,0 +1,13 @@
+# Registros de decisão de arquitetura (ADRs)
+
+Cada ADR registra uma decisão que molda o código: o **contexto** que a motivou, a **decisão**, as
+**consequências** (inclusive as negativas, aceitas de propósito) e as **alternativas** descartadas,
+com links para os PRs que a implementaram. As decisões foram tomadas em novembro de 2026, durante a
+reformulação do site, e registradas aqui retroativamente.
+
+Uma decisão aceita não é editada para mudar de ideia: uma nova ADR a substitui, e a antiga passa a
+"substituída por NNNN".
+
+| ADR | Decisão | Status |
+| --- | --- | --- |
+| [0001](0001-html-css-js-puro-sem-build.md) | HTML, CSS e JavaScript puro, sem etapa de build | aceita |
