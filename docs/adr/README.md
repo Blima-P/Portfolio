@@ -11,3 +11,4 @@ Uma decisão aceita não é editada para mudar de ideia: uma nova ADR a substitu
 | ADR | Decisão | Status |
 | --- | --- | --- |
 | [0001](0001-html-css-js-puro-sem-build.md) | HTML, CSS e JavaScript puro, sem etapa de build | aceita |
+| [0002](0002-es-modules-e-cache-busting.md) | ES Modules e cache-busting por hash do conteúdo | aceita |
