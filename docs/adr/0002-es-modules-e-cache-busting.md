@@ -28,7 +28,8 @@ para gerar nomes de arquivo com hash.
    após a carga inicial, com as de um `iframe` limpo ([#10]).
 3. O terminal é carregado com `import()` só na primeira abertura.
 4. Os textos ficam em `translations.js`, um módulo **puro** (sem `window`, `document` ou
-   `localStorage`), importado pelo navegador e pelo verificador de i18n em Node (ADR 0003).
+   `localStorage`), importado pelo navegador e pelo verificador de i18n em Node
+   ([ADR 0003](0003-i18n-html-estatico-e-paridade.md)).
 
 **Cache-busting pelo conteúdo** (`scripts/stamp-assets.mjs`)
 
