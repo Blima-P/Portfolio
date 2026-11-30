@@ -29,7 +29,7 @@ As restrições que sustentam a decisão:
    dependência do npm é entregue ao navegador.
 3. **Scripts próprios e pequenos em vez de build:**
    - `stamp-assets` grava `?v=<hash>` e os hashes da CSP nos próprios arquivos versionados, e o CI
-     reprova se estiverem desatualizados (ADR 0002);
+     reprova se estiverem desatualizados ([ADR 0002](0002-es-modules-e-cache-busting.md));
    - `pack-site` copia os arquivos públicos para `_site/`, atualiza as datas dos rodapés que têm
      marcadores, gera o `sitemap.xml` e reprova referências locais quebradas em `href`, `src` e
      `srcset` do HTML e em imports relativos do JavaScript ([#31], [#75], [#129]);
@@ -66,7 +66,8 @@ As restrições que sustentam a decisão:
   do conteúdo principal e deixa a indexação dependente da execução de JavaScript; o código entregue
   deixa de ser o código escrito.
 - **Manter os scripts clássicos globais:** sem build, mas sem isolamento nem ordem explícita de
-  dependências. Substituídos por ES Modules no M2 (ADR 0002).
+  dependências. Substituídos por ES Modules no M2
+  ([ADR 0002](0002-es-modules-e-cache-busting.md)).
 
 ## Implementação
 
