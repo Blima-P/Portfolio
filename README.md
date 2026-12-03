@@ -52,7 +52,7 @@ falharem.
 | 🐙 | **Repositórios do GitHub** | Cinco repositórios selecionados, com dados da API do GitHub e aviso se ela falhar |
 | ✉️ | **Contato** | E-mail visível com botão "Copiar" (com alternativa e anúncio para leitor de tela) e cards para GitHub, LinkedIn, currículo (PT ou EN, conforme o idioma) e Lattes |
 | 💻 | **Terminal** | Botão `>_` no menu, Ctrl + \` ou Ctrl + K (alternativa para o ABNT2, onde o acento grave é tecla morta); diálogo acessível com histórico (↑/↓) e Tab que completa comandos. Comandos `open <projeto>`, `cv`, `email`, `theme`, `lang`, `whoami`; carregado só quando aberto |
-| 🖨️ | **Versão impressa** | Imprimir ou salvar como PDF (A4) gera um currículo de até 2 folhas, com as URLs dos projetos e contatos |
+| 🖨️ | **Versão impressa** | Imprimir ou salvar como PDF (A4) gera um currículo de até 2 folhas, com as URLs dos projetos e contatos (folhas contadas no teste em Chromium) |
 | 🚫 | **Página 404** | No estilo do terminal, mostrando o caminho pedido |
 
 ## 🏗️ Arquitetura
