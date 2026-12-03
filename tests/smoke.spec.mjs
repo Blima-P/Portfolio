@@ -238,7 +238,8 @@ test('rolagem não anima propriedades de layout (scroll-spy e revelação)', asy
   await page.goto('./');
   // Começa com o header já compacto: a transição dele acontece uma vez, ao sair do topo.
   await page.evaluate(() => window.scrollTo(0, 200));
-  await page.waitForTimeout(500);
+  await expect(page.locator('#header')).toHaveClass(/scrolled/);
+  await page.waitForFunction(() => document.getElementById('header').getAnimations().length === 0);
   const { props, hidden } = await page.evaluate(async () => {
     const props = new Set();
     let sampling = true;
