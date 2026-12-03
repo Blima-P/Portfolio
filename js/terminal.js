@@ -366,7 +366,11 @@ function createTerminal() {
     pressedOnBackdrop = false;
   });
   dialog.addEventListener('close', () => {
+    // Cliques rápidos podem reabrir antes deste evento (assíncrono) chegar: o opener já é o da nova abertura.
+    if (dialog.open) return;
     if (opener?.isConnected) opener.focus({ preventScroll: true });
+    // O >_ pode ter ficado no menu fechado (inert) se a tela encolheu: o foco vai para o botão do menu.
+    if (opener && document.activeElement !== opener) document.getElementById('nav-toggle')?.focus();
     opener = null;
   });
 }
@@ -379,10 +383,10 @@ function updateLabels() {
   closeBtn.setAttribute('aria-label', text.close);
 }
 
-function openTerminal() {
+function openTerminal(trigger) {
   if (!dialog) createTerminal();
   updateLabels();
-  opener = document.activeElement === document.body ? null : document.activeElement;
+  opener = trigger ?? (document.activeElement === document.body ? null : document.activeElement);
   dialog.showModal();
   input.focus();
 }
@@ -391,7 +395,7 @@ function closeTerminal() {
   if (dialog?.open) dialog.close();
 }
 
-export function toggleTerminal() {
+export function toggleTerminal(trigger) {
   if (dialog?.open) closeTerminal();
-  else openTerminal();
+  else openTerminal(trigger);
 }

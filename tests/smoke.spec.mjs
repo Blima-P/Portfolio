@@ -1442,6 +1442,55 @@ test('terminal abre pelo botão >_ (no menu do celular, inclusive em 320 px) e d
   await expect(page.locator('#terminal-toggle .nav__terminal-text')).toBeHidden();
 });
 
+test('terminal aberto por clique que não foca o >_ (como no Safari) ainda devolve o foco a ele', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('./');
+  if (isMobile) await page.locator('#nav-toggle').click();
+  const button = page.locator('#terminal-toggle');
+  await expect(button).toBeVisible();
+  // O Safari não foca botões no clique; o dispatchEvent reproduz isso em qualquer motor.
+  await page.evaluate(() => document.activeElement?.blur());
+  await button.dispatchEvent('click');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(button).toBeFocused();
+});
+
+test('terminal: cliques rápidos antes do módulo chegar e tela que encolhe não perdem o foco', async ({
+  page,
+}) => {
+  test.skip(test.info().project.name !== 'desktop', 'a janela é definida aqui; basta um projeto');
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route('**/js/terminal.js*', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  const button = page.locator('#terminal-toggle');
+  // Abrir → fechar → abrir na fila: o "close" da 1ª abertura chega depois da reabertura.
+  for (let i = 0; i < 3; i += 1) await button.dispatchEvent('click');
+  release();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(button).toBeFocused();
+
+  // Aberto no desktop, fechado no celular: o >_ ficou no menu fechado (inert); o foco vai ao botão Menu.
+  await button.click();
+  await expect(dialog).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(page.locator('#nav-list')).toHaveJSProperty('inert', true);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#nav-toggle')).toBeFocused();
+});
+
 test('menu do celular em tela baixa (320×568): nenhum item fica atrás do header', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('./');
