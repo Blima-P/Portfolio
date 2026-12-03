@@ -10,8 +10,12 @@ Git e dos PRs; elas não têm tag, e os links apontam para os commits correspond
 
 ## [Não lançado]
 
-Versão 3.0.0 em andamento: o site passa a ser uma peça de candidatura para vagas de desenvolvedor
-backend Java júnior, com governança de repositório, acessibilidade, desempenho e testes como prova.
+## [3.0.0] - 2026-12-03
+
+O site passa a ser uma peça de candidatura para vagas de desenvolvedor backend Java júnior, com
+governança de repositório, acessibilidade, desempenho e testes como prova. No site publicado
+(Lighthouse 13.6, celular): Desempenho, Acessibilidade, Boas práticas e SEO em 100; LCP de 8,1 s
+para 1,1 s; peso da home de 1.254 KiB para 198 KiB.
 
 ### Adicionado
 
@@ -38,7 +42,10 @@ backend Java júnior, com governança de repositório, acessibilidade, desempenh
   home ([#127]) e `sitemap.xml` com verificação do Search Console ([#129]).
 - Testes: visibilidade do conteúdo das seções ([#16]), axe-core em 2 temas e 2 idiomas ([#110]),
   reflow a 320 e 640 px ([#112]), testes unitários de tradução e do terminal ([#135]) e regressão
-  visual no CI ([#137]).
+  visual no CI ([#137]), testes também no Firefox e no WebKit e fluxo do recrutador de ponta a ponta
+  ([#158]).
+- Resumo do job do CI com Lighthouse, axe, Playwright e testes unitários, e badges no README
+  ([#160]).
 - Registros de decisão de arquitetura em `docs/adr/`: sem build ([#145]), ES Modules e cache-busting
   ([#146]), i18n ([#147]) e animações ([#148]); este CHANGELOG e versão no `package.json`
   ([#149]); README reescrito com captura, métricas reais e arquitetura ([#151]).
@@ -61,6 +68,7 @@ backend Java júnior, com governança de repositório, acessibilidade, desempenh
 - Template de PR atualizado ([#20]) e labels sem renomeação residual depois da migração ([#29]).
 - Publicação restrita a disparos manuais na `main` ([#55]).
 - Verificação de links (lychee) aceita 503, por falhas transitórias do GitHub ([#73]).
+- Dependências de desenvolvimento atualizadas pelo Dependabot ([#152], [#155], [#156]).
 
 ### Removido
 
@@ -80,6 +88,8 @@ backend Java júnior, com governança de repositório, acessibilidade, desempenh
   quando fechado ([#104]).
 - Trechos em outro idioma sem `lang` ([#108]).
 - Descrições de compartilhamento da home ampliadas para 100 caracteres ou mais ([#133]).
+- Foco não voltava ao botão do terminal ao fechá-lo no Safari, onde o clique não foca botões
+  ([#154]).
 
 ### Segurança
 
@@ -147,7 +157,8 @@ Site original, construído entre março e outubro de 2026 em HTML, CSS e JavaScr
   por evidências e cursos separados de certificações ([#3]).
 - Currículo atualizado ([#4]); link do LinkedIn trocado pela URL personalizada.
 
-[Não lançado]: https://github.com/Blima-P/Portfolio/compare/cc6002fd140a70fac20704896a70bb2e7a993b27...main
+[Não lançado]: https://github.com/Blima-P/Portfolio/compare/v3.0.0...main
+[3.0.0]: https://github.com/Blima-P/Portfolio/compare/cc6002fd140a70fac20704896a70bb2e7a993b27...v3.0.0
 [2.0.0]: https://github.com/Blima-P/Portfolio/compare/efc9821017d539b736cade506a977ef5dc0b4a2d...cc6002fd140a70fac20704896a70bb2e7a993b27
 [1.0.0]: https://github.com/Blima-P/Portfolio/tree/efc9821017d539b736cade506a977ef5dc0b4a2d
 [#2]: https://github.com/Blima-P/Portfolio/pull/2
@@ -227,3 +238,9 @@ Site original, construído entre março e outubro de 2026 em HTML, CSS e JavaScr
 [#148]: https://github.com/Blima-P/Portfolio/pull/148
 [#149]: https://github.com/Blima-P/Portfolio/pull/149
 [#151]: https://github.com/Blima-P/Portfolio/pull/151
+[#152]: https://github.com/Blima-P/Portfolio/pull/152
+[#154]: https://github.com/Blima-P/Portfolio/pull/154
+[#155]: https://github.com/Blima-P/Portfolio/pull/155
+[#156]: https://github.com/Blima-P/Portfolio/pull/156
+[#158]: https://github.com/Blima-P/Portfolio/pull/158
+[#160]: https://github.com/Blima-P/Portfolio/pull/160
