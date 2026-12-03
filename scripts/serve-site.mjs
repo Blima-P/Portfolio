@@ -3,7 +3,7 @@
 // arquivo que ficaria fora do artefato dá 404 aqui, como daria no ar. Usado pelo smoke test e pelo
 // `npm run serve`.
 //
-// Uso: node scripts/serve-site.mjs [--port 3000] [--root <pasta do site>]
+// Uso: node scripts/serve-site.mjs [--port 3000] [--host localhost] [--root <pasta do site>]
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -101,11 +101,15 @@ export function createSiteServer(root) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({
-    options: { port: { type: 'string', default: '3000' }, root: { type: 'string' } },
+    options: {
+      port: { type: 'string', default: '3000' },
+      host: { type: 'string', default: 'localhost' },
+      root: { type: 'string' },
+    },
   });
   const root = path.resolve(values.root ?? fileURLToPath(new URL('..', import.meta.url)));
   const port = Number(values.port);
-  createSiteServer(root).listen(port, 'localhost', () => {
-    console.log(`Servindo ${root} em http://localhost:${port}${BASE}`);
+  createSiteServer(root).listen(port, values.host, () => {
+    console.log(`Servindo ${root} em http://${values.host}:${port}${BASE}`);
   });
 }

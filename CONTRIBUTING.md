@@ -13,7 +13,7 @@ Requisitos: Node.js 22.22 ou superior.
 git clone https://github.com/Blima-P/Portfolio.git
 cd Portfolio
 npm ci
-npx playwright install chromium   # só na primeira vez, para os testes
+npx playwright install chromium firefox webkit   # só na primeira vez, para os testes
 npm run serve                     # http://localhost:3000/Portfolio/ (igual ao GitHub Pages)
 ```
 

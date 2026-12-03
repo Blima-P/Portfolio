@@ -33,7 +33,15 @@ function trackErrors(page) {
   return errors;
 }
 
-test.beforeEach(async ({ page }) => {
+// O WebKit, como o Safari na configuração padrão, leva o Tab só a botões e campos, nunca a links (no
+// Safari, só com a preferência "Realçar cada item" ou Option+Tab, que o WebKit do Playwright não emula em
+// todas as plataformas). Os testes que percorrem links pelo Tab rodam no Chromium e no Firefox.
+const TAB_SKIPS_LINKS = 'WebKit (padrão do Safari): o Tab não passa por links';
+// Clipboard API com leitura liberada só no Chromium; nos outros motores vale o anúncio de cópia.
+let CLIPBOARD_PERMISSIONS = [];
+
+test.beforeEach(async ({ page, browserName }) => {
+  CLIPBOARD_PERMISSIONS = browserName === 'chromium' ? ['clipboard-read', 'clipboard-write'] : [];
   await page.route(GITHUB_API, (route) => route.fulfill({ json: mockRepos }));
 });
 
@@ -230,7 +238,8 @@ test('rolagem não anima propriedades de layout (scroll-spy e revelação)', asy
   await page.goto('./');
   // Começa com o header já compacto: a transição dele acontece uma vez, ao sair do topo.
   await page.evaluate(() => window.scrollTo(0, 200));
-  await page.waitForTimeout(500);
+  await expect(page.locator('#header')).toHaveClass(/scrolled/);
+  await page.waitForFunction(() => document.getElementById('header').getAnimations().length === 0);
   const { props, hidden } = await page.evaluate(async () => {
     const props = new Set();
     let sampling = true;
@@ -255,20 +264,32 @@ test('rolagem não anima propriedades de layout (scroll-spy e revelação)', asy
       window.scrollTo({ top: y, behavior: 'instant' });
       await new Promise((r) => setTimeout(r, 120));
     }
+    const pending = () =>
+      [...document.querySelectorAll('.text-reveal')]
+        .filter((el) => !el.closest('.section--revealed'))
+        .map((el) => el.closest('section').id);
+    // Com a máquina carregada (3 motores em paralelo), o IntersectionObserver pode atrasar: espera a
+    // última revelação, até 3 s, e mais 300 ms para a animação dela começar.
+    for (let waited = 0; pending().length && waited < 3000; waited += 100) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
     await new Promise((r) => setTimeout(r, 300));
     sampling = false;
-    const hidden = [...document.querySelectorAll('.text-reveal')]
-      .filter((el) => !el.closest('.section--revealed'))
-      .map((el) => el.closest('section').id);
+    const hidden = pending();
     return { props: [...props], hidden };
   });
   expect(hidden, 'a rolagem passou por todas as seções').toEqual([]);
   const animated = props;
   // Garante que a amostragem pegou as animações de rolagem (revelação de títulos e cards).
-  expect(animated).toEqual(expect.arrayContaining(['opacity', 'clipPath']));
+  expect(animated, 'animações de rolagem amostradas').toEqual(
+    expect.arrayContaining(['opacity', 'clipPath']),
+  );
   const layout =
     /^(width|height|(min|max)[A-Z]|letterSpacing|wordSpacing|padding|margin|top|left|right|bottom|inset|fontSize|lineHeight|gap|border\w*Width)/;
-  expect(animated.filter((prop) => layout.test(prop))).toEqual([]);
+  expect(
+    animated.filter((prop) => layout.test(prop)),
+    `propriedades de layout animadas em ${animated}`,
+  ).toEqual([]);
 });
 
 test('partículas não passam sob o texto nem os botões do hero', async ({ page }) => {
@@ -369,6 +390,7 @@ test('tablet (820 px): Sobre em 2 colunas, contato em 2 × 2 e nada vaza na hori
 
 test('foto do Sobre: AVIF/WebP no tamanho da tela, carga preguiçosa e espaço reservado antes de chegar', async ({
   page,
+  browserName,
 }) => {
   let release;
   const held = new Promise((resolve) => (release = resolve));
@@ -377,7 +399,8 @@ test('foto do Sobre: AVIF/WebP no tamanho da tela, carga preguiçosa e espaço r
     await held;
     await route.continue();
   });
-  await page.goto('./');
+  // A foto segura impede o evento load (o WebKit a pede antes de rolar): basta o DOM.
+  await page.goto('./', { waitUntil: 'domcontentloaded' });
   const img = page.locator('.about__img');
   await expect(img).toHaveAttribute('loading', 'lazy');
   await expect(img).toHaveAttribute('decoding', 'async');
@@ -394,13 +417,24 @@ test('foto do Sobre: AVIF/WebP no tamanho da tela, carga preguiçosa e espaço r
   release();
   await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth > 0)).toBe(true);
   const after = await img.boundingBox();
-  expect(Math.abs(after.height - before.height)).toBeLessThanOrEqual(1);
+  // O Firefox aplica a proporção de width/height à caixa com a borda de 2 px antes da carga e à imagem
+  // depois: a foto de 350 px encolhe 1,33 px (CLS ~0,0003). Os outros motores já reservam a altura final.
+  expect(Math.abs(after.height - before.height)).toBeLessThanOrEqual(browserName === 'firefox' ? 1.5 : 1);
   const { src, need } = await img.evaluate((i) => ({
     src: i.currentSrc,
     need: Math.min(768, Math.ceil(i.clientWidth * devicePixelRatio)),
   }));
   const [, width, ext] = /profile-(\d+)\.(\w+)$/.exec(src);
-  expect(ext).toBe('avif');
+  // Sem decodificador AVIF (WebKit do Playwright no Windows), o <picture> tem de cair no WebP.
+  const avif = await page.evaluate(() => {
+    const probe = new Image();
+    probe.src = 'assets/img/profile-350.avif';
+    return probe.decode().then(
+      () => true,
+      () => false,
+    );
+  });
+  expect(ext).toBe(avif ? 'avif' : 'webp');
   expect(Number(width), `${width}px para ${need}px de tela`).toBeGreaterThanOrEqual(need);
 });
 
@@ -572,7 +606,9 @@ test('header cabe em 320 px nos dois idiomas, com alvos de 44 px inteiros na tel
 
 test('todo elemento alcançado pelo Tab mostra o anel de foco, inteiro na tela, nos dois temas', async ({
   page,
+  browserName,
 }) => {
+  test.skip(browserName === 'webkit', TAB_SKIPS_LINKS);
   // Cor do token resolvida pelo navegador, para comparar com a cor computada do contorno.
   const focusColor = (scope) =>
     page.evaluate((selector) => {
@@ -737,7 +773,10 @@ test.describe('todas as páginas, servidas sob /Portfolio/ como no GitHub Pages'
       expect(violations).toEqual([]);
     });
 
-    test(`${file}: skip link é o primeiro foco, aparece só com foco e leva ao conteúdo`, async ({ page }) => {
+    test(`${file}: skip link é o primeiro foco, aparece só com foco e leva ao conteúdo`, async ({
+      page,
+      browserName,
+    }) => {
       // A 404 é servida em qualquer caminho (e tem <base>): o pulo não pode sair da página.
       await page.goto(file === '404.html' ? 'nao/existe' : file === 'index.html' ? './' : file);
       const path = new URL(page.url()).pathname;
@@ -748,7 +787,9 @@ test.describe('todas as páginas, servidas sob /Portfolio/ como no GitHub Pages'
       };
       expect(await offscreen(), 'escondido sem foco').toBe(true);
 
-      await page.keyboard.press('Tab');
+      // No WebKit o Tab não chega a links (TAB_SKIPS_LINKS): foca direto e confere o resto do fluxo.
+      if (browserName === 'webkit') await skip.focus();
+      else await page.keyboard.press('Tab');
       await expect(skip).toBeFocused();
       await expect(skip).toHaveText('Pular para o conteúdo');
       expect(await offscreen(), 'visível com foco').toBe(false);
@@ -758,8 +799,10 @@ test.describe('todas as páginas, servidas sob /Portfolio/ como no GitHub Pages'
       await expect(page.locator('main#main')).toBeFocused();
       expect(new URL(page.url()).pathname).toBe(path);
       // O próximo Tab já está dentro do conteúdo, sem passar de novo pelo menu.
-      await page.keyboard.press('Tab');
-      expect(await page.evaluate(() => Boolean(document.activeElement.closest('main')))).toBe(true);
+      if (browserName !== 'webkit') {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => Boolean(document.activeElement.closest('main')))).toBe(true);
+      }
 
       await page.locator('#lang-toggle').click();
       await expect(skip).toHaveText('Skip to content');
@@ -1029,11 +1072,26 @@ test.describe('movimento reduzido', () => {
       await expect(arrow, 'a seta do hero não pode sumir sem a animação').toHaveCSS('opacity', '1');
     }
 
-    const jumped = await page.evaluate(() => {
+    // O Firefox rola até o fragmento alguns quadros depois do clique: registra o scrollY em 10 quadros e
+    // exige só dois valores, o topo e o destino (rolagem suave passaria por posições intermediárias).
+    await expect(page.locator('.github-card')).toHaveCount(SELECTED.length);
+    const positions = await page.evaluate(async () => {
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
       document.querySelector('.nav__link[href="#contact"]').click();
-      return window.scrollY;
+      const seen = [];
+      for (let i = 0; i < 10; i += 1) {
+        seen.push(window.scrollY);
+        await frame();
+      }
+      seen.push(window.scrollY);
+      return seen;
     });
-    expect(jumped, 'o link do menu salta direto, sem rolagem suave').toBeGreaterThan(500);
+    const jumped = positions.at(-1);
+    expect(jumped, 'o link do menu leva ao Contato').toBeGreaterThan(500);
+    expect(
+      positions.filter((y) => y !== 0 && y !== jumped),
+      'o link do menu salta direto, sem rolagem suave',
+    ).toEqual([]);
     const frames = () =>
       page.evaluate(
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
@@ -1375,10 +1433,13 @@ test('terminal: "exit" fecha e devolve o foco sem acionar o gatilho', async ({ p
 
 test('impressão vira currículo de até 2 folhas A4, sem o que é interativo ou decorativo', async ({
   page,
+  browserName,
 }) => {
-  const sheets = async () => {
+  // O CSS de impressão vale nos três motores; a contagem de folhas usa o page.pdf, só do Chromium headless.
+  const atMostTwoSheets = async () => {
+    if (browserName !== 'chromium') return;
     const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: true });
-    return pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g).length;
+    expect(pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g).length).toBeLessThanOrEqual(2);
   };
   await page.goto('./');
   await page.emulateMedia({ media: 'print' });
@@ -1396,7 +1457,7 @@ test('impressão vira currículo de até 2 folhas A4, sem o que é interativo ou
   );
   // Selo verde "no ar" com contraste no branco (o verde do tema escuro tinha 1,7:1).
   await expect(page.locator('.skill__level--live').first()).toHaveCSS('color', 'rgb(21, 128, 61)');
-  expect(await sheets()).toBeLessThanOrEqual(2);
+  await atMostTwoSheets();
 
   await page.emulateMedia({ media: 'screen' });
   await page.locator('#lang-toggle').click();
@@ -1406,7 +1467,7 @@ test('impressão vira currículo de até 2 folhas A4, sem o que é interativo ou
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('html')).not.toHaveClass(/theme-switching/);
   await page.emulateMedia({ media: 'print' }); // o page.pdf respeita a mídia emulada
-  expect(await sheets()).toBeLessThanOrEqual(2);
+  await atMostTwoSheets();
 });
 test('terminal abre pelo botão >_ (no menu do celular, inclusive em 320 px) e devolve o foco a ele', async ({
   page,
@@ -1530,8 +1591,12 @@ test('Ctrl+K abre e fecha o terminal, mas não rouba o atalho de um campo de tex
   await expect(dialog).toBeHidden();
 });
 
-test('terminal: whoami, theme, lang, email, cv e open com Tab nos argumentos', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('terminal: whoami, theme, lang, email, cv e open com Tab nos argumentos', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  await context.grantPermissions(CLIPBOARD_PERMISSIONS);
   await page.goto('./');
   await page.keyboard.press('Control+k');
   const dialog = page.getByRole('dialog');
@@ -1552,7 +1617,9 @@ test('terminal: whoami, theme, lang, email, cv e open com Tab nos argumentos', a
 
   await run('email');
   await expect(log).toContainText('E-mail copiado: pbl0812@gmail.com');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pbl0812@gmail.com');
+  if (browserName === 'chromium') {
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pbl0812@gmail.com');
+  }
 
   await run('lang en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -1682,13 +1749,19 @@ test('currículo em PDF acompanha o idioma e está disponível', async ({ page, 
   }
 });
 
-test('e-mail visível copia para a área de transferência e anuncia o resultado', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('e-mail visível copia para a área de transferência e anuncia o resultado', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  await context.grantPermissions(CLIPBOARD_PERMISSIONS);
   await page.goto('./');
   await expect(page.locator('#contact-email')).toHaveText('pbl0812@gmail.com');
   await page.locator('#copy-email').click();
   await expect(page.locator('#copy-email-status')).toHaveText('E-mail copiado para a área de transferência.');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pbl0812@gmail.com');
+  if (browserName === 'chromium') {
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('pbl0812@gmail.com');
+  }
 
   await page.locator('#lang-toggle').click();
   await expect(page.locator('#copy-email')).toHaveText('Copy email');
@@ -1722,6 +1795,7 @@ test.describe('mobile', () => {
 
 test('menu hambúrguer pelo teclado: aria-expanded, fechado fora do Tab, Esc devolve o foco', async ({
   page,
+  browserName,
 }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./');
@@ -1742,8 +1816,11 @@ test('menu hambúrguer pelo teclado: aria-expanded, fechado fora do Tab, Esc dev
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(list).toHaveJSProperty('inert', false);
   await expect(firstLink).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(list.getByRole('link', { name: 'Experiência' })).toBeFocused();
+  if (browserName !== 'webkit') {
+    // No WebKit o Tab não passa por links (TAB_SKIPS_LINKS).
+    await page.keyboard.press('Tab');
+    await expect(list.getByRole('link', { name: 'Experiência' })).toBeFocused();
+  }
 
   await page.keyboard.press('Escape');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
