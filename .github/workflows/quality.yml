@@ -42,8 +42,8 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Navegador do smoke test (Playwright)
-        run: npx playwright install --with-deps chromium
+      - name: Navegadores dos testes (Playwright)
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Verificações (npm run verify)
         run: npm run verify

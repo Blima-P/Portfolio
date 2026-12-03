@@ -132,7 +132,8 @@ Portfolio/
 ├── design/
 │   └── profile.jpg             # Original da foto (não é publicado; fonte do images e do og)
 ├── tests/
-│   ├── smoke.spec.mjs          # Smoke test (Playwright, desktop e mobile, sob /Portfolio/)
+│   ├── e2e.spec.mjs            # Fluxo do recrutador de ponta a ponta (Chromium, Firefox, WebKit)
+│   ├── smoke.spec.mjs          # Smoke test (Playwright: Chromium desktop/mobile, Firefox, WebKit)
 │   ├── a11y.spec.mjs           # axe-core em todas as páginas, 2 temas e 2 idiomas; reflow
 │   ├── visual.spec.mjs         # Regressão visual (só em Linux; vale a do CI; referências em visual.spec.mjs-snapshots/)
 │   ├── fixtures/               # Resposta congelada da API do GitHub para as capturas
@@ -178,7 +179,7 @@ gh workflow run quality.yml --ref main   # verifica e publica o estado atual da 
 
 ```bash
 npm ci
-npx playwright install chromium   # uma vez, para o smoke test
+npx playwright install chromium firefox webkit   # uma vez, para os testes
 
 npm run verify    # lint, formatação, HTML, i18n, prévia social, versões dos assets, testes e smoke test
 npm run format    # formata com Prettier e atualiza o ?v=<hash> dos assets
