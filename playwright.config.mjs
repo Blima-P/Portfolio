@@ -13,7 +13,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['list'], ['github']] : 'list',
+  // O JSON alimenta o resumo do job no CI (scripts/job-summary.mjs).
+  reporter: [
+    ...(process.env.CI ? [['list'], ['github']] : [['list']]),
+    ['json', { outputFile: 'reports/playwright.json' }],
+  ],
   use: {
     baseURL: BASE_URL,
     // Idioma principal do site; o teste de detecção troca o locale explicitamente.
