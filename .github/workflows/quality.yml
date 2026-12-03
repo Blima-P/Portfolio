@@ -28,7 +28,7 @@ jobs:
     # Gerar referências visuais não precisa das demais verificações (e nunca publica).
     if: ${{ !inputs.update-snapshots }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25 # verify em 3 motores (~8 min) + lychee + Lighthouse
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -42,8 +42,8 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Navegador do smoke test (Playwright)
-        run: npx playwright install --with-deps chromium
+      - name: Navegadores dos testes (Playwright)
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Verificações (npm run verify)
         run: npm run verify
@@ -85,11 +85,21 @@ jobs:
       # 60/h), o que sujaria o console e Best Practices sem ser defeito do site (o fallback é testado no smoke).
       # Action presa ao commit da 12.6.2: ela traz o node_modules, então isso fixa o LHCI e o Lighthouse.
       - name: Lighthouse CI
+        id: lhci
         uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
         with:
           configPath: ./lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: true
+
+      # Testes, axe e Lighthouse na página da execução, mesmo quando uma etapa anterior falhou.
+      - name: Resumo do job
+        if: always()
+        env:
+          LHCI_MANIFEST: ${{ steps.lhci.outputs.manifest }}
+          LHCI_LINKS: ${{ steps.lhci.outputs.links }}
+          LHCI_OUTCOME: ${{ steps.lhci.outcome }}
+        run: node scripts/job-summary.mjs
 
       # Roda também em PR: uma referência a arquivo fora da lista pública falha antes do merge.
       - name: Montar o site publicado (_site)

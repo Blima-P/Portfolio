@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
+// IPv4 explícito: "localhost" escuta só em ::1 no Windows e o Firefox às vezes tenta 127.0.0.1 (conexão recusada).
+const HOST = '127.0.0.1';
 // Mesmo prefixo do GitHub Pages: um caminho absoluto ("/css/x.css") dá 404 aqui, como daria no ar.
-const BASE_URL = `http://localhost:${PORT}/Portfolio/`;
+const BASE_URL = `http://${HOST}:${PORT}/Portfolio/`;
 
 export default defineConfig({
   testDir: 'tests',
@@ -11,7 +13,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['list'], ['github']] : 'list',
+  // O JSON alimenta o resumo do job no CI (scripts/job-summary.mjs).
+  reporter: [
+    ...(process.env.CI ? [['list'], ['github']] : [['list']]),
+    ['json', { outputFile: 'reports/playwright.json' }],
+  ],
   use: {
     baseURL: BASE_URL,
     // Idioma principal do site; o teste de detecção troca o locale explicitamente.
@@ -24,6 +30,9 @@ export default defineConfig({
   projects: [
     { name: 'desktop', testIgnore: ['unit/**', 'visual.spec.mjs'], use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', testIgnore: ['unit/**', 'visual.spec.mjs'], use: { ...devices['Pixel 7'] } },
+    // Os mesmos smoke e e2e nos motores do Firefox (Gecko) e do Safari (WebKit).
+    { name: 'firefox', testIgnore: ['unit/**', 'visual.spec.mjs'], use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testIgnore: ['unit/**', 'visual.spec.mjs'], use: { ...devices['Desktop Safari'] } },
     // Larguras definidas no próprio teste; escala 1 mantém as referências leves.
     {
       name: 'visual',
@@ -32,7 +41,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `node scripts/serve-site.mjs --port ${PORT}`,
+    command: `node scripts/serve-site.mjs --host ${HOST} --port ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
   },

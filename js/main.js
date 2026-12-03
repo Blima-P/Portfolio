@@ -21,11 +21,11 @@ initGithub();
 // Terminal (easter egg): o módulo só é baixado na primeira abertura — botão >_ do menu, Ctrl + K
 // (como no GitHub) ou Ctrl + ` (tecla morta no ABNT2, por isso o K).
 let terminal;
-function toggleTerminal() {
+function toggleTerminal(trigger) {
   // A mesma promessa atende pressionamentos rápidos: os toggles ficam na ordem certa.
-  terminal ??= import('./terminal.js?v=efcd55b7');
+  terminal ??= import('./terminal.js?v=f18422ce');
   terminal
-    .then((module) => module.toggleTerminal())
+    .then((module) => module.toggleTerminal(trigger))
     .catch((err) => {
       terminal = undefined; // permite tentar de novo (ex.: rede instável)
       console.warn('Não foi possível abrir o terminal:', err);
@@ -40,7 +40,10 @@ function isTextField(el) {
   );
 }
 
-document.getElementById('terminal-toggle')?.addEventListener('click', toggleTerminal);
+// O Safari não foca o botão clicado: o gatilho vai explícito, para o foco voltar a ele ao fechar.
+document
+  .getElementById('terminal-toggle')
+  ?.addEventListener('click', (event) => toggleTerminal(event.currentTarget));
 document.addEventListener('keydown', (event) => {
   if (event.altKey || event.shiftKey) return;
   const backquote = event.ctrlKey && event.key === '`';
