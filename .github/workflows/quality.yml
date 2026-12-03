@@ -28,7 +28,7 @@ jobs:
     # Gerar referências visuais não precisa das demais verificações (e nunca publica).
     if: ${{ !inputs.update-snapshots }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25  # verify em 3 motores (~8 min) + lychee + Lighthouse
+    timeout-minutes: 25 # verify em 3 motores (~8 min) + lychee + Lighthouse
     steps:
       - name: Checkout
         uses: actions/checkout@v7
