@@ -28,11 +28,11 @@ HTML, testes de acessibilidade, testes ponta a ponta, regressão visual e orçam
 
 | O quê | Resultado | Como foi medido |
 | --- | --- | --- |
-| Lighthouse (celular) | **100** em Desempenho, Acessibilidade, Boas práticas e SEO | Lighthouse 13.6, perfil mobile padrão, home publicada; mediana de 3 rodadas em 30/11/2026 |
-| Carregamento da home | LCP 1,1 s · TBT 9 ms · CLS 0,002 · 198 KiB transferidos | Mesmas 3 rodadas (mediana) |
+| Lighthouse (celular) | **100** em Desempenho, Acessibilidade, Boas práticas e SEO | Lighthouse 13.6, perfil mobile padrão, home publicada; mediana de 3 rodadas em 03/12/2026 |
+| Carregamento da home | LCP 1,1 s · TBT 4 ms · CLS 0,002 · 198 KiB transferidos | Mesmas 3 rodadas (mediana); no desktop, LCP 0,27 s e 185 KiB |
 | Antes da reformulação | Desempenho 74 · Acessibilidade 95 · LCP 8,1 s · 1.254 KiB | Lighthouse mobile no site publicado, 17/11/2026 (antes da reformulação v3) |
 | Acessibilidade automática | 0 violações do axe-core (WCAG 2.2 A/AA) | 4 páginas × 2 temas × 2 idiomas, mais menu do celular e terminal abertos, a cada PR |
-| Testes | 63 unitários · 214 casos Playwright · 24 capturas de regressão visual | `node --test`; smoke e axe em desktop e celular (no CI da `main` em 30/11: 203 aprovados e 11 pulados, específicos de um dos projetos); 4 páginas × 3 larguras × 2 temas |
+| Testes | 67 unitários · 440 casos Playwright · 24 capturas de regressão visual | `node --test`; smoke, axe e fluxo do recrutador (e2e) em Chromium (desktop e celular), Firefox e WebKit (no CI da `main` em 03/12: 405 aprovados e 35 pulados, específicos de um motor ou projeto); 4 páginas × 3 larguras × 2 temas |
 
 No CI, o Lighthouse CI reprova o PR se as asserções de `lighthouserc.json` (mediana de 3 rodadas)
 falharem.
@@ -52,7 +52,7 @@ falharem.
 | 🐙 | **Repositórios do GitHub** | Cinco repositórios selecionados, com dados da API do GitHub e aviso se ela falhar |
 | ✉️ | **Contato** | E-mail visível com botão "Copiar" (com alternativa e anúncio para leitor de tela) e cards para GitHub, LinkedIn, currículo (PT ou EN, conforme o idioma) e Lattes |
 | 💻 | **Terminal** | Botão `>_` no menu, Ctrl + \` ou Ctrl + K (alternativa para o ABNT2, onde o acento grave é tecla morta); diálogo acessível com histórico (↑/↓) e Tab que completa comandos. Comandos `open <projeto>`, `cv`, `email`, `theme`, `lang`, `whoami`; carregado só quando aberto |
-| 🖨️ | **Versão impressa** | Imprimir ou salvar como PDF (A4) gera um currículo de até 2 folhas, com as URLs dos projetos e contatos |
+| 🖨️ | **Versão impressa** | Imprimir ou salvar como PDF (A4) gera um currículo de até 2 folhas, com as URLs dos projetos e contatos (folhas contadas no teste em Chromium) |
 | 🚫 | **Página 404** | No estilo do terminal, mostrando o caminho pedido |
 
 ## 🏗️ Arquitetura

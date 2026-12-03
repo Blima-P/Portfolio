@@ -67,6 +67,8 @@ jobs:
           # URLs do próprio site (canonical, og:url) são conferidas nos arquivos do commit: uma página
           # nova ainda não está no ar antes do deploy. Caminhos "/Portfolio/…" (o <base> da 404.html)
           # também apontam para a raiz do repositório, como no Pages.
+          # Links de versão (compare/…vX.Y.Z, releases/tag/vX.Y.Z) só existem depois que a tag é criada,
+          # após o merge do PR da release; eles são conferidos com curl ao publicar (seção 7.3 do plano).
           args: >-
             --no-progress
             --host-concurrency 4
@@ -74,6 +76,7 @@ jobs:
             --exclude 'linkedin\.com'
             --exclude 'lattes\.cnpq\.br'
             --exclude 'udemy\.com'
+            --exclude 'github\.com/Blima-P/Portfolio/(compare/.*|releases/tag/)v\d+\.\d+\.\d+'
             --exclude-path node_modules
             --root-dir ${{ github.workspace }}
             --remap 'https://blima-p\.github\.io/Portfolio/ file://${{ github.workspace }}/'
